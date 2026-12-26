@@ -1,0 +1,11 @@
+{
+  "block.medievalcannons.falconet": "Falconet",
+  "block.medievalcannons.bombard": "Bombard",
+  "block.medievalcannons.culverin": "Culverin",
+  "item.medievalcannons.cannonball": "Cannonball",
+  "item.medievalcannons.bomb": "Bomb",
+  "item.medievalcannons.fire_shell": "Fire Shell",
+  "entity.medievalcannons.shell": "Shell",
+  "message.medievalcannons.need_shell": "Hold a shell to fire",
+  "message.medievalcannons.info": "Range: %s m (max %s) | Heading: %s°"
+}
