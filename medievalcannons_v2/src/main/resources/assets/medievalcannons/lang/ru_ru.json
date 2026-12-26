@@ -1,0 +1,12 @@
+{
+ "block.medievalcannons.falconet": "Фальконет",
+ "block.medievalcannons.bombard": "Бомбарда",
+ "block.medievalcannons.culverin": "Кулеврина",
+ "item.medievalcannons.cannonball": "Ядро",
+ "item.medievalcannons.bomb": "Бомба",
+ "item.medievalcannons.fire_shell": "Зажигательный снаряд",
+ "entity.medievalcannons.shell": "Снаряд",
+ "message.medievalcannons.need_shell": "Возьмите в руку заряд",
+ "message.medievalcannons.info": "Дальность: %s м (макс. %s) | Наклон: %s° | Направление: %s°",
+ "item.medievalcannons.hell_bomb": "Адская бомба"
+}
