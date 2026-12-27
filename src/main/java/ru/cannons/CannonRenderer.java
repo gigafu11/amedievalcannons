@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 
 import java.util.Locale;
 
@@ -17,21 +18,38 @@ public class CannonRenderer implements BlockEntityRenderer<CannonBlockEntity> {
     public CannonRenderer(BlockEntityRendererProvider.Context context) {
     }
 
-    public static ResourceLocation modelId(CannonType type) {
-        return new ResourceLocation(Cannons.ID, "block/" + type.name().toLowerCase(Locale.ROOT));
+    public static ResourceLocation modelId(CannonType type, String part) {
+        return new ResourceLocation(Cannons.ID, "block/" + type.name().toLowerCase(Locale.ROOT) + "_" + part);
     }
 
     @Override
     public void render(CannonBlockEntity cannon, float partialTick, PoseStack pose, MultiBufferSource buffer,
                        int light, int overlay) {
-        BakedModel model = Minecraft.getInstance().getModelManager().getModel(modelId(cannon.type()));
+        float yaw = Mth.rotLerp(partialTick, cannon.lastYaw, cannon.shownYaw);
+        float pitch = Mth.lerp(partialTick, cannon.lastPitch, cannon.shownPitch);
+
+        // откат ствола после выстрела
+        float age = cannon.getLevel().getGameTime() - cannon.getShotTime() + partialTick;
+        float recoil = age >= 0 && age < 12 ? (1 - age / 12) * 4 / 16F : 0;
 
         pose.pushPose();
         pose.translate(0.5, 0, 0.5);
-        pose.mulPose(Axis.YP.rotationDegrees(-cannon.getYaw()));
+        pose.mulPose(Axis.YP.rotationDegrees(-yaw));
+        pose.scale(CannonBlock.SCALE, CannonBlock.SCALE, CannonBlock.SCALE);
         pose.translate(-0.5, 0, -0.5);
+        draw(modelId(cannon.type(), "carriage"), pose, buffer, light, overlay);
+
+        // ствол качается вокруг оси на лафете
+        pose.translate(0.5, 9 / 16F, 0.5);
+        pose.mulPose(Axis.XP.rotationDegrees(-pitch));
+        pose.translate(-0.5, -9 / 16F, -0.5 - recoil);
+        draw(modelId(cannon.type(), "barrel"), pose, buffer, light, overlay);
+        pose.popPose();
+    }
+
+    private void draw(ResourceLocation id, PoseStack pose, MultiBufferSource buffer, int light, int overlay) {
+        BakedModel model = Minecraft.getInstance().getModelManager().getModel(id);
         Minecraft.getInstance().getBlockRenderer().getModelRenderer().renderModel(pose.last(),
                 buffer.getBuffer(Sheets.solidBlockSheet()), null, model, 1.0F, 1.0F, 1.0F, light, overlay);
-        pose.popPose();
     }
 }

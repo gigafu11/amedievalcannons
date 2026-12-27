@@ -6,9 +6,16 @@ public class ShellItem extends Item {
     public final float power;
     public final boolean fire;
 
+    public final int count; // сколько взрывов сразу
+
     public ShellItem(float power, boolean fire) {
-        super(new Item.Properties().stacksTo(16));
+        this(power, fire, 1, 16);
+    }
+
+    public ShellItem(float power, boolean fire, int count, int stack) {
+        super(new Item.Properties().stacksTo(stack));
         this.power = power;
         this.fire = fire;
+        this.count = count;
     }
 }

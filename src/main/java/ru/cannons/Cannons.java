@@ -2,6 +2,7 @@ package ru.cannons;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.BlockItem;
@@ -13,6 +14,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -45,9 +47,12 @@ public class Cannons {
     public static final RegistryObject<Item> BOMB = ITEMS.register("bomb", () -> new ShellItem(5.0F, false));
     public static final RegistryObject<Item> FIRE_SHELL = ITEMS.register("fire_shell", () -> new ShellItem(2.5F, true));
 
+    // 10 взрывов силой 4 = как 10 динамитов сразу
+    public static final RegistryObject<Item> HELL_BOMB = ITEMS.register("hell_bomb", () -> new ShellItem(4.0F, false, 10, 4));
+
     public static final RegistryObject<EntityType<ShellEntity>> SHELL = ENTITIES.register("shell",
             () -> EntityType.Builder.<ShellEntity>of(ShellEntity::new, MobCategory.MISC)
-                    .sized(0.5F, 0.5F).clientTrackingRange(12).updateInterval(10).build("shell"));
+                    .sized(0.5F, 0.5F).clientTrackingRange(12).updateInterval(1).build("shell"));
 
     public static final RegistryObject<BlockEntityType<CannonBlockEntity>> CANNON_BE = BLOCK_ENTITIES.register("cannon",
             () -> BlockEntityType.Builder.of(CannonBlockEntity::new, FALCONET.get(), BOMBARD.get(), CULVERIN.get()).build(null));
@@ -70,6 +75,9 @@ public class Cannons {
         BLOCK_ENTITIES.register(bus);
         bus.addListener(this::creativeTab);
         MinecraftForge.EVENT_BUS.addListener(this::sneakClick);
+        MinecraftForge.EVENT_BUS.addListener(this::unlockRecipes);
+        CHANNEL.registerMessage(1, ShakePacket.class, ShakePacket::encode, ShakePacket::decode,
+                ShakePacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(0, ScrollPacket.class, ScrollPacket::encode, ScrollPacket::decode,
                 ScrollPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
     }
@@ -77,6 +85,15 @@ public class Cannons {
     private void creativeTab(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.COMBAT) {
             ITEMS.getEntries().forEach(item -> event.accept(item.get()));
+        }
+    }
+
+    // Все рецепты мода сразу видны в книге рецептов верстака
+    private void unlockRecipes(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            player.awardRecipes(player.server.getRecipeManager().getRecipes().stream()
+                    .filter(recipe -> recipe.getId().getNamespace().equals(ID))
+                    .toList());
         }
     }
 

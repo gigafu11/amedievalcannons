@@ -1,0 +1,23 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "TDT",
+  "DSD",
+  "TDT"
+ ],
+ "key": {
+  "T": {
+   "item": "minecraft:tnt"
+  },
+  "D": {
+   "item": "minecraft:diamond"
+  },
+  "S": {
+   "item": "minecraft:netherite_scrap"
+  }
+ },
+ "result": {
+  "item": "medievalcannons:hell_bomb"
+ },
+ "category": "equipment"
+}

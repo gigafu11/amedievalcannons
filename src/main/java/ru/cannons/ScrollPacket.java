@@ -3,6 +3,7 @@ package ru.cannons;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
@@ -25,7 +26,7 @@ public record ScrollPacket(BlockPos pos, int steps) {
                     && player.distanceToSqr(packet.pos.getCenter()) < 64
                     && player.level().isLoaded(packet.pos)
                     && player.level().getBlockEntity(packet.pos) instanceof CannonBlockEntity cannon) {
-                cannon.changeRange(Integer.signum(packet.steps));
+                cannon.changeRange(Mth.clamp(packet.steps, -5, 5));
             }
         });
         context.get().setPacketHandled(true);

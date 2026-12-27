@@ -2,22 +2,25 @@ package ru.cannons;
 
 /** Настройки пушек: можно менять числа под себя. */
 public enum CannonType {
-    //        макс. дальность, множитель взрыва, перезарядка (тики, 20 = 1 сек), толщина, длина ствола
-    FALCONET(80, 0.7F, 30, 0.25F, 1.2F),
-    BOMBARD(70, 1.4F, 160, 0.60F, 1.2F),
-    CULVERIN(150, 1.0F, 80, 0.30F, 1.8F);
+    //        макс. дальность, множитель взрыва, перезарядка (тики, 20 = 1 сек), длина дула
+    FALCONET(250, 0.7F, 30, 13),
+    BOMBARD(700, 1.4F, 160, 11),
+    CULVERIN(2000, 1.0F, 80, 17);
 
     public final int maxRange;
     public final float power;
     public final int reload;
-    public final float width;
-    public final float length;
+    public final int muzzle;
 
-    CannonType(int maxRange, float power, int reload, float width, float length) {
+    /** Сила тряски камеры в градусах. */
+    public float shake() {
+        return 3.0F + power * 2.5F;
+    }
+
+    CannonType(int maxRange, float power, int reload, int muzzle) {
         this.maxRange = maxRange;
         this.power = power;
         this.reload = reload;
-        this.width = width;
-        this.length = length;
+        this.muzzle = muzzle;
     }
 }

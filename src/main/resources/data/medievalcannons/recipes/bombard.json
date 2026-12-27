@@ -1,23 +1,24 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "pattern": [
-    "III",
-    "IGI",
-    "LLL"
-  ],
-  "key": {
-    "I": {
-      "item": "minecraft:iron_ingot"
-    },
-    "G": {
-      "item": "minecraft:gunpowder"
-    },
-    "L": {
-      "tag": "minecraft:logs"
-    }
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "III",
+  "IGI",
+  "LLL"
+ ],
+ "key": {
+  "I": {
+   "item": "minecraft:iron_ingot"
   },
-  "result": {
-    "item": "medievalcannons:bombard",
-    "count": 1
+  "G": {
+   "item": "minecraft:gunpowder"
+  },
+  "L": {
+   "tag": "minecraft:logs"
   }
+ },
+ "result": {
+  "item": "medievalcannons:bombard",
+  "count": 1
+ },
+ "category": "equipment"
 }
