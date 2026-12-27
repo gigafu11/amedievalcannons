@@ -12,8 +12,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: '8.8'
-      - run: gradle build --no-daemon
+      - run: gradle build --no-daemon -p medievalcannons_v2
       - uses: actions/upload-artifact@v6
         with:
           name: mod
-          path: build/libs/*.jar
+          path: medievalcannons_v2/build/libs/*.jar
