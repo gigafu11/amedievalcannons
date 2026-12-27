@@ -1,0 +1,145 @@
+{
+ "textures": {
+  "dark_steel": "medievalcannons:block/dark_steel",
+  "bomb_red": "medievalcannons:block/bomb_red",
+  "particle": "medievalcannons:block/dark_steel"
+ },
+ "elements": [
+  {
+   "from": [
+    7.5,
+    2,
+    -4.5
+   ],
+   "to": [
+    8.5,
+    5,
+    -3.5
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#dark_steel"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#dark_steel"
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#dark_steel"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#dark_steel"
+    },
+    "up": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#dark_steel"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#dark_steel"
+    }
+   }
+  },
+  {
+   "from": [
+    6.8,
+    4.6,
+    -5.2
+   ],
+   "to": [
+    9.2,
+    6.8,
+    -2.8
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#bomb_red"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#bomb_red"
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#bomb_red"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#bomb_red"
+    },
+    "up": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#bomb_red"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#bomb_red"
+    }
+   }
+  }
+ ]
+}

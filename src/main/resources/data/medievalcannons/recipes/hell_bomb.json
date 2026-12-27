@@ -1,19 +1,19 @@
 {
  "type": "minecraft:crafting_shaped",
  "pattern": [
-  "TDT",
-  "DSD",
-  "TDT"
+  "TRT",
+  "RPR",
+  "TRT"
  ],
  "key": {
   "T": {
    "item": "minecraft:tnt"
   },
-  "D": {
-   "item": "minecraft:diamond"
+  "R": {
+   "item": "minecraft:redstone_block"
   },
-  "S": {
-   "item": "minecraft:netherite_scrap"
+  "P": {
+   "item": "minecraft:gunpowder"
   }
  },
  "result": {

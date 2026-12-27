@@ -41,6 +41,7 @@ public class Cannons {
     public static final RegistryObject<Block> FALCONET = cannon("falconet", CannonType.FALCONET);
     public static final RegistryObject<Block> BOMBARD = cannon("bombard", CannonType.BOMBARD);
     public static final RegistryObject<Block> CULVERIN = cannon("culverin", CannonType.CULVERIN);
+    public static final RegistryObject<Block> TRIPLE_CANNON = cannon("triple_cannon", CannonType.TRIPLE_CANNON);
 
     // Сила взрыва заряда и поджигает ли он
     public static final RegistryObject<Item> CANNONBALL = ITEMS.register("cannonball", () -> new ShellItem(3.0F, false));
@@ -50,12 +51,15 @@ public class Cannons {
     // 10 взрывов силой 4 = как 10 динамитов сразу
     public static final RegistryObject<Item> HELL_BOMB = ITEMS.register("hell_bomb", () -> new ShellItem(4.0F, false, 10, 4));
 
+    // только для трёхствольной пушки: один снаряд = 20 динамитов
+    public static final RegistryObject<Item> HEAVY_BOMB = ITEMS.register("heavy_bomb", () -> new ShellItem(4.0F, false, 20, 3));
+
     public static final RegistryObject<EntityType<ShellEntity>> SHELL = ENTITIES.register("shell",
             () -> EntityType.Builder.<ShellEntity>of(ShellEntity::new, MobCategory.MISC)
                     .sized(0.5F, 0.5F).clientTrackingRange(12).updateInterval(1).build("shell"));
 
     public static final RegistryObject<BlockEntityType<CannonBlockEntity>> CANNON_BE = BLOCK_ENTITIES.register("cannon",
-            () -> BlockEntityType.Builder.of(CannonBlockEntity::new, FALCONET.get(), BOMBARD.get(), CULVERIN.get()).build(null));
+            () -> BlockEntityType.Builder.of(CannonBlockEntity::new, FALCONET.get(), BOMBARD.get(), CULVERIN.get(), TRIPLE_CANNON.get()).build(null));
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(ID, "main"), () -> "1", "1"::equals, "1"::equals);
@@ -78,6 +82,8 @@ public class Cannons {
         MinecraftForge.EVENT_BUS.addListener(this::unlockRecipes);
         CHANNEL.registerMessage(1, ShakePacket.class, ShakePacket::encode, ShakePacket::decode,
                 ShakePacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(2, LeverPacket.class, LeverPacket::encode, LeverPacket::decode,
+                LeverPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(0, ScrollPacket.class, ScrollPacket::encode, ScrollPacket::decode,
                 ScrollPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
     }

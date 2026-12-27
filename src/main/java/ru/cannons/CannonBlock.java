@@ -27,8 +27,6 @@ import net.minecraftforge.network.PacketDistributor;
 
 public class CannonBlock extends BaseEntityBlock {
     private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 16, 16);
-    public static final float SCALE = 2.0F;              // размер пушки на земле
-    private static final double PIVOT_HEIGHT = 9 / 16.0 * SCALE;
 
     public final CannonType type;
 
@@ -76,35 +74,124 @@ public class CannonBlock extends BaseEntityBlock {
         }
 
         ItemStack stack = player.getItemInHand(hand);
-        if (!(stack.getItem() instanceof ShellItem shellItem)) {
+        boolean triple = type.barrels > 1;
+
+        // Мортира: по центральному блоку только заряжаем, стреляет рычаг
+        if (triple) {
             if (!level.isClientSide) {
-                player.displayClientMessage(Component.translatable("message.medievalcannons.need_shell"), true);
+                load((ServerLevel) level, pos, player, cannon, stack);
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+
+        if (!(stack.getItem() instanceof ShellItem) || stack.is(Cannons.HEAVY_BOMB.get())) {
+            if (!level.isClientSide) {
+                message(player, "need_shell");
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
 
         if (!level.isClientSide && level.getGameTime() >= cannon.readyAt) {
-            fire((ServerLevel) level, pos, player, cannon, stack, shellItem);
+            fire((ServerLevel) level, pos, player, cannon, stack, 0);
+            effects((ServerLevel) level, pos, cannon);
+            if (!player.getAbilities().instabuild) {
+                stack.shrink(1);
+            }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    private void fire(ServerLevel level, BlockPos pos, Player player, CannonBlockEntity cannon,
-                      ItemStack stack, ShellItem item) {
+    /** Заряжает сразу столько бомб, сколько есть в руке (до трёх). */
+    private void load(ServerLevel level, BlockPos pos, Player player, CannonBlockEntity cannon, ItemStack stack) {
+        int free = type.barrels - cannon.getLoaded();
+        if (free <= 0) {
+            message(player, "pull_lever");
+        } else if (!stack.is(Cannons.HEAVY_BOMB.get())) {
+            message(player, "need_heavy");
+        } else {
+            int amount = player.getAbilities().instabuild ? free : Math.min(free, stack.getCount());
+            cannon.setLoaded(cannon.getLoaded() + amount);
+            if (!player.getAbilities().instabuild) {
+                stack.shrink(amount);
+            }
+            level.playSound(null, pos, SoundEvents.ANVIL_PLACE, SoundSource.BLOCKS, 1.0F, 0.6F);
+        }
+    }
+
+    /** Клик по рычагу: с бомбой в руке зарядить, иначе залп. */
+    public void useLever(ServerLevel level, BlockPos pos, Player player, CannonBlockEntity cannon) {
+        ItemStack stack = player.getMainHandItem();
+        if (cannon.getLoaded() < type.barrels && stack.is(Cannons.HEAVY_BOMB.get())) {
+            load(level, pos, player, cannon, stack);
+            return;
+        }
+        if (level.getGameTime() < cannon.readyAt) {
+            message(player, "reloading");
+            return;
+        }
+        if (cannon.getLoaded() == 0) {
+            message(player, "need_heavy");
+            return;
+        }
+        level.playSound(null, pos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 2.0F, 0.6F);
+        ItemStack bomb = new ItemStack(Cannons.HEAVY_BOMB.get());
+        for (int i = 0; i < cannon.getLoaded(); i++) {
+            // стреляют только заряженные стволы
+            fire(level, pos, player, cannon, bomb, i - 1);
+        }
+        cannon.setLoaded(0);
+        effects(level, pos, cannon);
+    }
+
+    /** Где в мире находится рычаг мортиры (сзади лафета). */
+    public Vec3 leverPos(BlockPos pos, CannonBlockEntity cannon) {
+        double rad = Math.toRadians(cannon.getYaw());
+        double back = 12 / 16.0 * type.scale;
+        return new Vec3(pos.getX() + 0.5 + Math.sin(rad) * back, pos.getY() + 1.6,
+                pos.getZ() + 0.5 - Math.cos(rad) * back);
+    }
+
+    private static void message(Player player, String key) {
+        player.displayClientMessage(Component.translatable("message.medievalcannons." + key), true);
+    }
+
+    // Заряженные бомбы выпадают, если пушку сломали
+    @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moving) {
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof CannonBlockEntity cannon
+                && cannon.getLoaded() > 0) {
+            popResource(level, pos, new ItemStack(Cannons.HEAVY_BOMB.get(), cannon.getLoaded()));
+        }
+        super.onRemove(state, level, pos, newState, moving);
+    }
+
+    /** Точка на конце дула; side: -1 левый ствол, 0 средний, 1 правый. */
+    private Vec3 muzzle(BlockPos pos, CannonBlockEntity cannon, int side) {
         double rad = Math.toRadians(cannon.getYaw());
         double dx = -Math.sin(rad);
         double dz = Math.cos(rad);
         double pitch = Math.toRadians(cannon.pitch());
-
-        // Конец дула: зависит от длины ствола и его наклона
-        double barrel = type.muzzle / 16.0 * SCALE + 0.3;
+        double barrel = type.muzzle / 16.0 * type.scale + 0.3;
         double forward = barrel * Math.cos(pitch);
-        double height = PIVOT_HEIGHT + barrel * Math.sin(pitch);
-        Vec3 muzzle = new Vec3(pos.getX() + 0.5 + dx * forward, pos.getY() + height,
-                pos.getZ() + 0.5 + dz * forward);
+        double offset = side * 6 / 16.0 * type.scale;
+        return new Vec3(pos.getX() + 0.5 + dx * forward + dz * offset,
+                pos.getY() + 9 / 16.0 * type.scale + barrel * Math.sin(pitch),
+                pos.getZ() + 0.5 + dz * forward - dx * offset);
+    }
+
+    private void fire(ServerLevel level, BlockPos pos, Player player, CannonBlockEntity cannon,
+                      ItemStack stack, int side) {
+        ShellItem item = (ShellItem) stack.getItem();
+        double rad = Math.toRadians(cannon.getYaw() + side);
+        double dx = -Math.sin(rad);
+        double dz = Math.cos(rad);
+        double pitch = Math.toRadians(cannon.pitch());
+        Vec3 muzzle = muzzle(pos, cannon, side);
 
         // Скорость подобрана так, чтобы на ровной земле снаряд упал на выбранном расстоянии
-        double range = cannon.getRange() - forward;
+        double forward = (type.muzzle / 16.0 * type.scale + 0.3) * Math.cos(pitch);
+        double height = muzzle.y - pos.getY();
+        double range = Math.max(1, cannon.getRange() - forward);
         double cos = Math.cos(pitch);
         double speed = range / cos * Math.sqrt(ShellEntity.GRAVITY / (2 * (height + range * Math.tan(pitch))));
         double flat = speed * cos;
@@ -117,17 +204,34 @@ public class CannonBlock extends BaseEntityBlock {
         shell.setDeltaMovement(dx * flat, up, dz * flat);
         level.addFreshEntity(shell);
 
-        level.playSound(null, pos, SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS, 2.0F, 1.4F);
         level.sendParticles(ParticleTypes.LARGE_SMOKE, muzzle.x, muzzle.y, muzzle.z, 30, 0.2, 0.2, 0.2, 0.05);
+        if (type.barrels > 1) {
+            // струя огня из ствола
+            for (int i = 0; i < 12; i++) {
+                double d = i * 0.35;
+                level.sendParticles(ParticleTypes.FLAME, muzzle.x + dx * Math.cos(pitch) * d,
+                        muzzle.y + Math.sin(pitch) * d, muzzle.z + dz * Math.cos(pitch) * d,
+                        14, 0.1 + d * 0.08, 0.1 + d * 0.08, 0.1 + d * 0.08, 0.04);
+            }
+            level.sendParticles(ParticleTypes.LAVA, muzzle.x, muzzle.y, muzzle.z, 8, 0.3, 0.3, 0.3, 0);
+            level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, muzzle.x, muzzle.y, muzzle.z, 1, 0, 0, 0, 0);
+        }
+    }
 
+    /** Звук, перезарядка, откат и тряска: один раз на залп. */
+    private void effects(ServerLevel level, BlockPos pos, CannonBlockEntity cannon) {
+        boolean big = type.barrels > 1;
+        if (big) {
+            level.playSound(null, pos, SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS, 10.0F, 0.5F);
+            level.playSound(null, pos, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.BLOCKS, 8.0F, 0.6F);
+        } else {
+            level.playSound(null, pos, SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS, 2.0F, 1.4F);
+        }
         cannon.readyAt = level.getGameTime() + type.reload;
         cannon.markShot();
         // трясёт всех, кто стоит рядом с пушкой
         Cannons.CHANNEL.send(PacketDistributor.NEAR.with(() -> new PacketDistributor.TargetPoint(
-                pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 24, level.dimension())),
+                pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, big ? 64 : 24, level.dimension())),
                 new ShakePacket(type.shake()));
-        if (!player.getAbilities().instabuild) {
-            stack.shrink(1);
-        }
     }
 }

@@ -8,5 +8,12 @@
  "entity.medievalcannons.shell": "Shell",
  "message.medievalcannons.need_shell": "Hold a shell to fire",
  "message.medievalcannons.info": "Range: %s m (max %s) | Elevation: %s° | Heading: %s°",
- "item.medievalcannons.hell_bomb": "Hell Bomb"
+ "item.medievalcannons.hell_bomb": "Hell Bomb",
+ "block.medievalcannons.triple_cannon": "Triple Cannon",
+ "item.medievalcannons.heavy_bomb": "Heavy Bomb",
+ "message.medievalcannons.need_heavy": "Load a heavy bomb",
+ "message.medievalcannons.loaded": " | Loaded: %s/%s",
+ "message.medievalcannons.pull_lever": "Loaded: pull the lever at the back",
+ "message.medievalcannons.reloading": "Reloading...",
+ "message.medievalcannons.lever": "Lever: right click to fire | Loaded: %s/%s | Range: %s m"
 }

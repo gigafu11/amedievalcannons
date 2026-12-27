@@ -35,9 +35,21 @@ public class CannonRenderer implements BlockEntityRenderer<CannonBlockEntity> {
         pose.pushPose();
         pose.translate(0.5, 0, 0.5);
         pose.mulPose(Axis.YP.rotationDegrees(-yaw));
-        pose.scale(CannonBlock.SCALE, CannonBlock.SCALE, CannonBlock.SCALE);
+        float size = cannon.type().scale;
+        pose.scale(size, size, size);
         pose.translate(-0.5, 0, -0.5);
         draw(modelId(cannon.type(), "carriage"), pose, buffer, light, overlay);
+
+        // рычаг мортиры откидывается назад при залпе
+        if (cannon.type().barrels > 1) {
+            float pull = age >= 0 && age < 20 ? 1 - age / 20 : 0;
+            pose.pushPose();
+            pose.translate(0.5, 2 / 16F, -4 / 16F);
+            pose.mulPose(Axis.XP.rotationDegrees(25 - 60 * pull));
+            pose.translate(-0.5, -2 / 16F, 4 / 16F);
+            draw(modelId(cannon.type(), "lever"), pose, buffer, light, overlay);
+            pose.popPose();
+        }
 
         // ствол качается вокруг оси на лафете
         pose.translate(0.5, 9 / 16F, 0.5);

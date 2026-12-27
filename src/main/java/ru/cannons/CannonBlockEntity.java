@@ -13,11 +13,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
 public class CannonBlockEntity extends BlockEntity {
-    public static final int MIN_RANGE = 10;
 
     private int yaw = 0;
     private int range = 30;
     public long readyAt = 0;
+    private int loaded = 0; // сколько тяжёлых бомб заряжено
     private long shotTime = -1000;
 
     // только для плавной анимации на клиенте
@@ -37,12 +37,21 @@ public class CannonBlockEntity extends BlockEntity {
     }
 
     public int getRange() {
-        return range;
+        return Math.max(range, type().minRange());
     }
 
     /** Чем больше дальность, тем выше поднято дуло: от 10 до 45 градусов. */
     public float pitch() {
-        return 10 + 35F * (range - MIN_RANGE) / (type().maxRange - MIN_RANGE);
+        return 10 + 35F * (getRange() - type().minRange()) / (type().maxRange - type().minRange());
+    }
+
+    public int getLoaded() {
+        return loaded;
+    }
+
+    public void setLoaded(int value) {
+        loaded = value;
+        sync();
     }
 
     public long getShotTime() {
@@ -74,10 +83,11 @@ public class CannonBlockEntity extends BlockEntity {
     }
 
     public void changeRange(int steps) {
+        range = getRange();
         for (int i = 0; i < Math.abs(steps); i++) {
             int from = steps > 0 ? range : range - 1;
             int step = from < 100 ? 5 : from < 300 ? 10 : from < 1000 ? 25 : 50;
-            range = Mth.clamp(range + (steps > 0 ? step : -step), MIN_RANGE, type().maxRange);
+            range = Mth.clamp(range + (steps > 0 ? step : -step), type().minRange(), type().maxRange);
         }
         sync();
     }
@@ -94,6 +104,7 @@ public class CannonBlockEntity extends BlockEntity {
         super.saveAdditional(tag);
         tag.putInt("Yaw", yaw);
         tag.putInt("Range", range);
+        tag.putInt("Loaded", loaded);
         tag.putLong("Shot", shotTime);
     }
 
@@ -101,6 +112,7 @@ public class CannonBlockEntity extends BlockEntity {
     public void load(CompoundTag tag) {
         super.load(tag);
         yaw = tag.getInt("Yaw");
+        loaded = tag.getInt("Loaded");
         shotTime = tag.getLong("Shot");
         if (tag.contains("Range")) {
             range = tag.getInt("Range");
@@ -119,6 +131,6 @@ public class CannonBlockEntity extends BlockEntity {
 
     @Override
     public AABB getRenderBoundingBox() {
-        return new AABB(worldPosition).inflate(5);
+        return new AABB(worldPosition).inflate(24);
     }
 }

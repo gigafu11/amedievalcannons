@@ -91,9 +91,11 @@ public class ShellEntity extends ThrowableItemProjectile {
             double x = getX(), y = getY(), z = getZ();
             level().explode(this, x, y, z, power, fire, Level.ExplosionInteraction.TNT);
             // адская бомба: остальные взрывы рядом, как связка динамита
+            double spread = count >= 20 ? 10 : 5; // у тяжёлой бомбы воронка шире
             for (int i = 1; i < count; i++) {
-                level().explode(this, x + (random.nextDouble() - 0.5) * 5, y + (random.nextDouble() - 0.5) * 2,
-                        z + (random.nextDouble() - 0.5) * 5, power, fire, Level.ExplosionInteraction.TNT);
+                level().explode(this, x + (random.nextDouble() - 0.5) * spread,
+                        y + (random.nextDouble() - 0.5) * spread * 0.4,
+                        z + (random.nextDouble() - 0.5) * spread, power, fire, Level.ExplosionInteraction.TNT);
             }
             discard();
         }
