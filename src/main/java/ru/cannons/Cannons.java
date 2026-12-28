@@ -82,8 +82,8 @@ public class Cannons {
         MinecraftForge.EVENT_BUS.addListener(this::unlockRecipes);
         CHANNEL.registerMessage(1, ShakePacket.class, ShakePacket::encode, ShakePacket::decode,
                 ShakePacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
-        CHANNEL.registerMessage(2, LeverPacket.class, LeverPacket::encode, LeverPacket::decode,
-                LeverPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(2, UsePacket.class, UsePacket::encode, UsePacket::decode,
+                UsePacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(0, ScrollPacket.class, ScrollPacket::encode, ScrollPacket::decode,
                 ScrollPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
     }

@@ -9,11 +9,11 @@
  "message.medievalcannons.need_shell": "Возьмите в руку заряд",
  "message.medievalcannons.info": "Дальность: %s м (макс. %s) | Наклон: %s° | Направление: %s°",
  "item.medievalcannons.hell_bomb": "Адская бомба",
- "block.medievalcannons.triple_cannon": "Трёхствольная мортира",
- "item.medievalcannons.heavy_bomb": "Тяжёлая бомба",
- "message.medievalcannons.need_heavy": "Нужна тяжёлая бомба",
+ "block.medievalcannons.triple_cannon": "Трёхствольная гаубица",
+ "item.medievalcannons.heavy_bomb": "Тяжёлый снаряд",
+ "message.medievalcannons.need_heavy": "Нужен тяжёлый снаряд",
  "message.medievalcannons.loaded": " | Заряжено: %s/%s",
- "message.medievalcannons.pull_lever": "Мортира заряжена: дёрните рычаг сзади",
+ "message.medievalcannons.pull_lever": "Гаубица заряжена: дёрните рычаг сзади",
  "message.medievalcannons.reloading": "Перезарядка...",
  "message.medievalcannons.lever": "Рычаг: ПКМ = залп | Заряжено: %s/%s | Дальность: %s м"
 }

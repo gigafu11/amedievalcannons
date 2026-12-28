@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -64,41 +65,46 @@ public class CannonBlock extends BaseEntityBlock {
         if (hand != InteractionHand.MAIN_HAND || !(level.getBlockEntity(pos) instanceof CannonBlockEntity cannon)) {
             return InteractionResult.PASS;
         }
+        if (!level.isClientSide) {
+            interact((ServerLevel) level, pos, player, cannon);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
 
+    /** ПКМ по пушке: по самому блоку или по большой зоне вокруг него. */
+    public void interact(ServerLevel level, BlockPos pos, Player player, CannonBlockEntity cannon) {
         // Shift + ПКМ: повернуть пушку туда, куда смотрит игрок
         if (player.isShiftKeyDown()) {
-            if (!level.isClientSide) {
-                cannon.setYaw(Math.round(player.getYRot()));
-            }
-            return InteractionResult.sidedSuccess(level.isClientSide);
+            cannon.setYaw(Math.round(player.getYRot()));
+            return;
         }
 
-        ItemStack stack = player.getItemInHand(hand);
-        boolean triple = type.barrels > 1;
+        ItemStack stack = player.getMainHandItem();
 
-        // Мортира: по центральному блоку только заряжаем, стреляет рычаг
-        if (triple) {
-            if (!level.isClientSide) {
-                load((ServerLevel) level, pos, player, cannon, stack);
-            }
-            return InteractionResult.sidedSuccess(level.isClientSide);
+        // Мортира: по корпусу только заряжаем, стреляет рычаг
+        if (type.barrels > 1) {
+            load(level, pos, player, cannon, stack);
+            return;
         }
 
         if (!(stack.getItem() instanceof ShellItem) || stack.is(Cannons.HEAVY_BOMB.get())) {
-            if (!level.isClientSide) {
-                message(player, "need_shell");
-            }
-            return InteractionResult.sidedSuccess(level.isClientSide);
+            message(player, "need_shell");
+            return;
         }
 
-        if (!level.isClientSide && level.getGameTime() >= cannon.readyAt) {
-            fire((ServerLevel) level, pos, player, cannon, stack, 0);
-            effects((ServerLevel) level, pos, cannon);
+        if (level.getGameTime() >= cannon.readyAt) {
+            fire(level, pos, player, cannon, stack, 0);
+            effects(level, pos, cannon);
             if (!player.getAbilities().instabuild) {
                 stack.shrink(1);
             }
         }
-        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    public AABB hitBox(BlockPos pos) {
+        double r = type.hitRadius();
+        return new AABB(pos.getX() + 0.5 - r, pos.getY(), pos.getZ() + 0.5 - r,
+                pos.getX() + 0.5 + r, pos.getY() + type.hitHeight(), pos.getZ() + 0.5 + r);
     }
 
     /** Заряжает сразу столько бомб, сколько есть в руке (до трёх). */
@@ -147,7 +153,7 @@ public class CannonBlock extends BaseEntityBlock {
     public Vec3 leverPos(BlockPos pos, CannonBlockEntity cannon) {
         double rad = Math.toRadians(cannon.getYaw());
         double back = 12 / 16.0 * type.scale;
-        return new Vec3(pos.getX() + 0.5 + Math.sin(rad) * back, pos.getY() + 1.6,
+        return new Vec3(pos.getX() + 0.5 + Math.sin(rad) * back, pos.getY() + 1.65,
                 pos.getZ() + 0.5 - Math.cos(rad) * back);
     }
 
@@ -204,7 +210,11 @@ public class CannonBlock extends BaseEntityBlock {
         shell.setDeltaMovement(dx * flat, up, dz * flat);
         level.addFreshEntity(shell);
 
-        level.sendParticles(ParticleTypes.LARGE_SMOKE, muzzle.x, muzzle.y, muzzle.z, 30, 0.2, 0.2, 0.2, 0.05);
+        // густой пороховой дым из дула, который долго не рассеивается
+        boolean heavy = type.barrels > 1;
+        Smoke.send(level, ParticleTypes.CAMPFIRE_COSY_SMOKE, muzzle, heavy ? 60 : 25, heavy ? 1.6 : 0.6, 0.02);
+        Smoke.send(level, ParticleTypes.LARGE_SMOKE, muzzle, heavy ? 150 : 60, heavy ? 1.2 : 0.4, 0.08);
+        Smoke.send(level, ParticleTypes.CLOUD, muzzle, heavy ? 40 : 12, heavy ? 0.8 : 0.3, 0.12);
         if (type.barrels > 1) {
             // струя огня из ствола
             for (int i = 0; i < 12; i++) {

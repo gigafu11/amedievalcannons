@@ -20,6 +20,15 @@ public enum CannonType {
         return barrels > 1 ? 50 : 10;
     }
 
+    /** Зона вокруг пушки, по которой можно кликать: половина ширины и высота в блоках. */
+    public double hitRadius() {
+        return barrels > 1 ? 4.0 : 1.4;
+    }
+
+    public double hitHeight() {
+        return barrels > 1 ? 3.5 : 2.0;
+    }
+
     /** Сила тряски камеры в градусах. */
     public float shake() {
         return 3.0F + power * 2.5F;

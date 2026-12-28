@@ -97,6 +97,12 @@ public class ShellEntity extends ThrowableItemProjectile {
                         y + (random.nextDouble() - 0.5) * spread * 0.4,
                         z + (random.nextDouble() - 0.5) * spread, power, fire, Level.ExplosionInteraction.TNT);
             }
+            // дым от разрыва: чем мощнее снаряд, тем больше облако
+            ServerLevel server = (ServerLevel) level();
+            Vec3 at = new Vec3(x, y + 1, z);
+            boolean heavy = count >= 20;
+            Smoke.send(server, ParticleTypes.CAMPFIRE_COSY_SMOKE, at, heavy ? 150 : 40, heavy ? 4 : 1.5, 0.02);
+            Smoke.send(server, ParticleTypes.LARGE_SMOKE, at, heavy ? 250 : 60, heavy ? 3.5 : 1.2, 0.1);
             discard();
         }
     }

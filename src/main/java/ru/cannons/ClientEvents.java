@@ -16,6 +16,7 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 
 public class ClientEvents {
 
@@ -41,46 +42,62 @@ public class ClientEvents {
 
     @Mod.EventBusSubscriber(modid = Cannons.ID, value = Dist.CLIENT)
     public static class ForgeBus {
-        private static CannonBlockEntity lookedAt() {
-            Minecraft mc = Minecraft.getInstance();
-            if (mc.level != null && mc.hitResult instanceof BlockHitResult hit
-                    && mc.level.getBlockEntity(hit.getBlockPos()) instanceof CannonBlockEntity cannon) {
-                return cannon;
-            }
-            return null;
+        /** На что наведён прицел: пушка и был ли это рычаг. */
+        private record Aim(CannonBlockEntity cannon, boolean lever) {
         }
 
-        // Мортира, на рычаг которой сейчас смотрит игрок
-        private static CannonBlockEntity aimedLever() {
+        private static Aim aim() {
             Minecraft mc = Minecraft.getInstance();
             if (mc.level == null || mc.player == null) {
                 return null;
             }
+            // прямо по блоку пушки
+            if (mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
+                    && mc.level.getBlockEntity(hit.getBlockPos()) instanceof CannonBlockEntity cannon) {
+                return new Aim(cannon, false);
+            }
             Vec3 eye = mc.player.getEyePosition();
-            Vec3 end = eye.add(mc.player.getViewVector(1.0F).scale(5));
+            Vec3 end = eye.add(mc.player.getViewVector(1.0F).scale(6));
+            // то, что ближе (другой блок или существо), перекрывает пушку
+            double limit = mc.hitResult != null && mc.hitResult.getType() != HitResult.Type.MISS
+                    ? mc.hitResult.getLocation().distanceTo(eye) : 6;
+            Aim best = null;
+            double bestDistance = Double.MAX_VALUE;
             BlockPos center = mc.player.blockPosition();
-            for (BlockPos pos : BlockPos.betweenClosed(center.offset(-7, -3, -7), center.offset(7, 3, 7))) {
-                if (mc.level.getBlockState(pos).is(Cannons.TRIPLE_CANNON.get())
-                        && mc.level.getBlockEntity(pos) instanceof CannonBlockEntity cannon) {
-                    Vec3 lever = ((CannonBlock) cannon.getBlockState().getBlock()).leverPos(pos, cannon);
-                    if (new AABB(lever, lever).inflate(0.7, 1.0, 0.7).clip(eye, end).isPresent()) {
-                        return cannon;
+            for (BlockPos pos : BlockPos.betweenClosed(center.offset(-10, -4, -10), center.offset(10, 4, 10))) {
+                if (!(mc.level.getBlockState(pos).getBlock() instanceof CannonBlock block)
+                        || !(mc.level.getBlockEntity(pos) instanceof CannonBlockEntity cannon)) {
+                    continue;
+                }
+                if (block.type.barrels > 1) {
+                    Vec3 lever = block.leverPos(pos, cannon);
+                    if (new AABB(lever, lever).inflate(0.4, 0.5, 0.4).clip(eye, end).isPresent()) {
+                        return new Aim(cannon, true);
+                    }
+                }
+                AABB box = block.hitBox(pos);
+                Vec3 point = box.contains(eye) ? eye : box.clip(eye, end).orElse(null);
+                if (point != null) {
+                    double distance = point.distanceTo(eye);
+                    if (distance <= limit && distance < bestDistance) {
+                        best = new Aim(cannon, false);
+                        bestDistance = distance;
                     }
                 }
             }
-            return null;
+            return best;
         }
 
-        // ПКМ по рычагу
+        // ПКМ по рычагу или по большой зоне пушки
         @SubscribeEvent
-        public static void pullLever(InputEvent.InteractionKeyMappingTriggered event) {
+        public static void use(InputEvent.InteractionKeyMappingTriggered event) {
             if (!event.isUseItem()) {
                 return;
             }
-            CannonBlockEntity cannon = aimedLever();
-            if (cannon != null) {
+            Aim aim = aim();
+            if (aim != null) {
                 if (event.getHand() == InteractionHand.MAIN_HAND) {
-                    Cannons.CHANNEL.sendToServer(new LeverPacket(cannon.getBlockPos()));
+                    Cannons.CHANNEL.sendToServer(new UsePacket(aim.cannon().getBlockPos(), aim.lever()));
                 }
                 event.setCanceled(true);
                 event.setSwingHand(true);
@@ -91,9 +108,10 @@ public class ClientEvents {
         @SubscribeEvent
         public static void scroll(InputEvent.MouseScrollingEvent event) {
             Minecraft mc = Minecraft.getInstance();
-            CannonBlockEntity cannon = lookedAt();
-            if (cannon != null && mc.player != null && mc.screen == null && mc.player.isShiftKeyDown()
-                    && event.getScrollDelta() != 0) {
+            Aim aim = mc.screen == null && mc.player != null && mc.player.isShiftKeyDown()
+                    && event.getScrollDelta() != 0 ? aim() : null;
+            if (aim != null) {
+                CannonBlockEntity cannon = aim.cannon();
                 int steps = event.getScrollDelta() > 0 ? 1 : -1;
                 if (Screen.hasControlDown()) {
                     steps *= 5; // Ctrl = крутить в 5 раз быстрее
@@ -110,14 +128,15 @@ public class ClientEvents {
             if (event.phase != TickEvent.Phase.END || mc.player == null) {
                 return;
             }
-            CannonBlockEntity lever = aimedLever();
-            if (lever != null) {
-                mc.player.displayClientMessage(Component.translatable("message.medievalcannons.lever",
-                        lever.getLoaded(), lever.type().barrels, lever.getRange()), true);
+            Aim aim = aim();
+            if (aim == null) {
                 return;
             }
-            CannonBlockEntity cannon = lookedAt();
-            if (cannon != null) {
+            CannonBlockEntity cannon = aim.cannon();
+            if (aim.lever()) {
+                mc.player.displayClientMessage(Component.translatable("message.medievalcannons.lever",
+                        cannon.getLoaded(), cannon.type().barrels, cannon.getRange()), true);
+            } else {
                 int compass = (cannon.getYaw() + 180) % 360; // 0 = север, 90 = восток
                 Component text = Component.translatable("message.medievalcannons.info",
                         cannon.getRange(), cannon.type().maxRange, Math.round(cannon.pitch()), compass);

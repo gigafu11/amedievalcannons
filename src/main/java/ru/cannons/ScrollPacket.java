@@ -23,7 +23,7 @@ public record ScrollPacket(BlockPos pos, int steps) {
         context.get().enqueueWork(() -> {
             ServerPlayer player = context.get().getSender();
             if (player != null
-                    && player.distanceToSqr(packet.pos.getCenter()) < 64
+                    && player.distanceToSqr(packet.pos.getCenter()) < 144
                     && player.level().isLoaded(packet.pos)
                     && player.level().getBlockEntity(packet.pos) instanceof CannonBlockEntity cannon) {
                 cannon.changeRange(Mth.clamp(packet.steps, -5, 5));
