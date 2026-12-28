@@ -19,5 +19,9 @@
  "block.medievalcannons.trench_mortar": "Trench Mortar",
  "block.medievalcannons.trench_gun": "37 mm Trench Gun",
  "item.medievalcannons.mortar_bomb": "Mortar Bomb",
- "item.medievalcannons.trench_shell": "37 mm Shell"
+ "item.medievalcannons.trench_shell": "37 mm Shell",
+ "block.medievalcannons.gas_sprayer": "Gas Sprayer",
+ "item.medievalcannons.gas_canister": "Gas Canister",
+ "item.medievalcannons.gas_mask": "Gas Mask",
+ "message.medievalcannons.need_gas": "Hold a gas canister"
 }

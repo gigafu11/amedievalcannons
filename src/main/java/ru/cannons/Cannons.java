@@ -44,6 +44,7 @@ public class Cannons {
     public static final RegistryObject<Block> TRIPLE_CANNON = cannon("triple_cannon", CannonType.TRIPLE_CANNON);
     public static final RegistryObject<Block> TRENCH_MORTAR = cannon("trench_mortar", CannonType.TRENCH_MORTAR);
     public static final RegistryObject<Block> TRENCH_GUN = cannon("trench_gun", CannonType.TRENCH_GUN);
+    public static final RegistryObject<Block> GAS_SPRAYER = cannon("gas_sprayer", CannonType.GAS_SPRAYER);
 
     // Сила взрыва заряда и поджигает ли он
     public static final RegistryObject<Item> CANNONBALL = ITEMS.register("cannonball", () -> new ShellItem(3.0F, false));
@@ -61,13 +62,18 @@ public class Cannons {
     public static final RegistryObject<Item> TRENCH_SHELL = ITEMS.register("trench_shell",
             () -> new ShellItem(2.5F, false).bigSmoke());
 
+    public static final RegistryObject<Item> GAS_CANISTER = ITEMS.register("gas_canister",
+            () -> new Item(new Item.Properties().stacksTo(16)));
+    public static final RegistryObject<Item> GAS_MASK = ITEMS.register("gas_mask",
+            () -> new GasMaskItem());
+
     public static final RegistryObject<EntityType<ShellEntity>> SHELL = ENTITIES.register("shell",
             () -> EntityType.Builder.<ShellEntity>of(ShellEntity::new, MobCategory.MISC)
                     .sized(0.5F, 0.5F).clientTrackingRange(12).updateInterval(1).build("shell"));
 
     public static final RegistryObject<BlockEntityType<CannonBlockEntity>> CANNON_BE = BLOCK_ENTITIES.register("cannon",
             () -> BlockEntityType.Builder.of(CannonBlockEntity::new, FALCONET.get(), BOMBARD.get(), CULVERIN.get(), TRIPLE_CANNON.get(),
-                    TRENCH_MORTAR.get(), TRENCH_GUN.get()).build(null));
+                    TRENCH_MORTAR.get(), TRENCH_GUN.get(), GAS_SPRAYER.get()).build(null));
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(ID, "main"), () -> "1", "1"::equals, "1"::equals);

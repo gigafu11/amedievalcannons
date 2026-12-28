@@ -9,7 +9,9 @@ public enum CannonType {
     TRIPLE_CANNON(3000, 2.0F, 400, 23, 6.0F, 3),
     // окопные орудия Первой мировой
     TRENCH_MORTAR(200, 1.0F, 40, 10, 1.3F, 1),
-    TRENCH_GUN(300, 1.0F, 20, 16, 1.3F, 1);
+    TRENCH_GUN(300, 1.0F, 20, 16, 1.3F, 1),
+    // распылитель газа: стреляет не снарядом, а облаком
+    GAS_SPRAYER(450, 0.0F, 200, 10, 2.0F, 1);
 
     public final int maxRange;
     public final float power;
@@ -33,7 +35,7 @@ public enum CannonType {
     }
 
     public float highPitch() {
-        return this == TRENCH_MORTAR ? 50 : 45;
+        return this == TRENCH_MORTAR ? 50 : this == GAS_SPRAYER ? 10 : 45;
     }
 
     /** Мортира не стреляет слишком близко, чтобы не взорвать саму себя. */

@@ -87,6 +87,11 @@ public class CannonBlock extends BaseEntityBlock {
             return;
         }
 
+        if (type == CannonType.GAS_SPRAYER) {
+            spray(level, pos, player, cannon, stack);
+            return;
+        }
+
         if (!accepts(stack)) {
             message(player, "need_shell");
             return;
@@ -98,6 +103,25 @@ public class CannonBlock extends BaseEntityBlock {
             if (!player.getAbilities().instabuild) {
                 stack.shrink(1);
             }
+        }
+    }
+
+    /** Выпускает облако газа в сторону, куда повёрнут распылитель. */
+    private void spray(ServerLevel level, BlockPos pos, Player player, CannonBlockEntity cannon, ItemStack stack) {
+        if (!stack.is(Cannons.GAS_CANISTER.get())) {
+            message(player, "need_gas");
+            return;
+        }
+        if (level.getGameTime() < cannon.readyAt) {
+            message(player, "reloading");
+            return;
+        }
+        GasClouds.get(level).add(level, pos, cannon.getYaw(), cannon.getRange());
+        level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 4.0F, 0.5F);
+        cannon.readyAt = level.getGameTime() + type.reload;
+        cannon.markShot();
+        if (!player.getAbilities().instabuild) {
+            stack.shrink(1);
         }
     }
 

@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "pattern": [
+  "LLL",
+  "PLP",
+  " C "
+ ],
+ "key": {
+  "L": {
+   "item": "minecraft:leather"
+  },
+  "P": {
+   "item": "minecraft:glass_pane"
+  },
+  "C": {
+   "item": "minecraft:charcoal"
+  }
+ },
+ "result": {
+  "item": "medievalcannons:gas_mask",
+  "count": 1
+ }
+}

@@ -19,5 +19,9 @@
  "block.medievalcannons.trench_mortar": "Окопный миномёт",
  "block.medievalcannons.trench_gun": "Траншейная пушка 37 мм",
  "item.medievalcannons.mortar_bomb": "Мина",
- "item.medievalcannons.trench_shell": "Патрон 37 мм"
+ "item.medievalcannons.trench_shell": "Патрон 37 мм",
+ "block.medievalcannons.gas_sprayer": "Газовый распылитель",
+ "item.medievalcannons.gas_canister": "Газовый баллон",
+ "item.medievalcannons.gas_mask": "Противогаз",
+ "message.medievalcannons.need_gas": "Возьмите в руку газовый баллон"
 }
