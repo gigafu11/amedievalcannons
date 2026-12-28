@@ -101,6 +101,12 @@ public class ShellEntity extends ThrowableItemProjectile {
             ServerLevel server = (ServerLevel) level();
             Vec3 at = new Vec3(x, y + 1, z);
             boolean heavy = count >= 20;
+            if (getItem().getItem() instanceof ShellItem shell && shell.hasBigSmoke()) {
+                Smoke.send(server, ParticleTypes.EXPLOSION_EMITTER, at, 2, 1, 0);
+                Smoke.send(server, ParticleTypes.FLAME, at, 60, 1, 0.15);
+                Smoke.send(server, ParticleTypes.CAMPFIRE_COSY_SMOKE, at, 60, 2.5, 0.02);
+                Smoke.send(server, ParticleTypes.LARGE_SMOKE, at, 120, 2, 0.1);
+            }
             Smoke.send(server, ParticleTypes.CAMPFIRE_COSY_SMOKE, at, heavy ? 150 : 40, heavy ? 4 : 1.5, 0.02);
             Smoke.send(server, ParticleTypes.LARGE_SMOKE, at, heavy ? 250 : 60, heavy ? 3.5 : 1.2, 0.1);
             discard();

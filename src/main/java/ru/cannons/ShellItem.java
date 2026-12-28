@@ -7,6 +7,16 @@ public class ShellItem extends Item {
     public final boolean fire;
 
     public final int count; // сколько взрывов сразу
+    private boolean bigSmoke = false;
+
+    public ShellItem bigSmoke() {
+        bigSmoke = true;
+        return this;
+    }
+
+    public boolean hasBigSmoke() {
+        return bigSmoke;
+    }
 
     public ShellItem(float power, boolean fire) {
         this(power, fire, 1, 16);

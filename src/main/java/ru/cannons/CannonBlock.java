@@ -87,7 +87,7 @@ public class CannonBlock extends BaseEntityBlock {
             return;
         }
 
-        if (!(stack.getItem() instanceof ShellItem) || stack.is(Cannons.HEAVY_BOMB.get())) {
+        if (!accepts(stack)) {
             message(player, "need_shell");
             return;
         }
@@ -99,6 +99,18 @@ public class CannonBlock extends BaseEntityBlock {
                 stack.shrink(1);
             }
         }
+    }
+
+    /** У каждого окопного орудия свой снаряд, у средневековых пушек общие. */
+    private boolean accepts(ItemStack stack) {
+        if (type == CannonType.TRENCH_MORTAR) {
+            return stack.is(Cannons.MORTAR_BOMB.get());
+        }
+        if (type == CannonType.TRENCH_GUN) {
+            return stack.is(Cannons.TRENCH_SHELL.get());
+        }
+        return stack.getItem() instanceof ShellItem && !stack.is(Cannons.HEAVY_BOMB.get())
+                && !stack.is(Cannons.MORTAR_BOMB.get()) && !stack.is(Cannons.TRENCH_SHELL.get());
     }
 
     public AABB hitBox(BlockPos pos) {
@@ -212,28 +224,29 @@ public class CannonBlock extends BaseEntityBlock {
 
         // густой пороховой дым из дула, который долго не рассеивается
         boolean heavy = type.barrels > 1;
-        Smoke.send(level, ParticleTypes.CAMPFIRE_COSY_SMOKE, muzzle, heavy ? 60 : 25, heavy ? 1.6 : 0.6, 0.02);
-        Smoke.send(level, ParticleTypes.LARGE_SMOKE, muzzle, heavy ? 150 : 60, heavy ? 1.2 : 0.4, 0.08);
+        Smoke.send(level, ParticleTypes.CAMPFIRE_COSY_SMOKE, muzzle, heavy ? 60 : type.trench() ? 30 : 25, heavy ? 1.6 : 0.6, 0.02);
+        Smoke.send(level, ParticleTypes.LARGE_SMOKE, muzzle, heavy ? 150 : type.trench() ? 80 : 60, heavy ? 1.2 : 0.4, 0.08);
         Smoke.send(level, ParticleTypes.CLOUD, muzzle, heavy ? 40 : 12, heavy ? 0.8 : 0.3, 0.12);
-        if (type.barrels > 1) {
+        if (type.bigEffects()) {
             // струя огня из ствола
+            double size = type.barrels > 1 ? 1.0 : 0.45; // у окопных орудий пламя меньше
             for (int i = 0; i < 12; i++) {
-                double d = i * 0.35;
+                double d = i * 0.35 * size;
                 level.sendParticles(ParticleTypes.FLAME, muzzle.x + dx * Math.cos(pitch) * d,
                         muzzle.y + Math.sin(pitch) * d, muzzle.z + dz * Math.cos(pitch) * d,
-                        14, 0.1 + d * 0.08, 0.1 + d * 0.08, 0.1 + d * 0.08, 0.04);
+                        (int) (14 * size), 0.05 + d * 0.08, 0.05 + d * 0.08, 0.05 + d * 0.08, 0.04);
             }
-            level.sendParticles(ParticleTypes.LAVA, muzzle.x, muzzle.y, muzzle.z, 8, 0.3, 0.3, 0.3, 0);
+            level.sendParticles(ParticleTypes.LAVA, muzzle.x, muzzle.y, muzzle.z, (int) (8 * size), 0.3 * size, 0.3 * size, 0.3 * size, 0);
             level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, muzzle.x, muzzle.y, muzzle.z, 1, 0, 0, 0, 0);
         }
     }
 
     /** Звук, перезарядка, откат и тряска: один раз на залп. */
     private void effects(ServerLevel level, BlockPos pos, CannonBlockEntity cannon) {
-        boolean big = type.barrels > 1;
+        boolean big = type.bigEffects();
         if (big) {
-            level.playSound(null, pos, SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS, 10.0F, 0.5F);
-            level.playSound(null, pos, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.BLOCKS, 8.0F, 0.6F);
+            level.playSound(null, pos, SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS, type.trench() ? 5.0F : 10.0F, type.trench() ? 0.8F : 0.5F);
+            level.playSound(null, pos, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.BLOCKS, type.trench() ? 3.0F : 8.0F, type.trench() ? 1.2F : 0.6F);
         } else {
             level.playSound(null, pos, SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS, 2.0F, 1.4F);
         }

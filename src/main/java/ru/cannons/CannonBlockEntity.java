@@ -42,7 +42,8 @@ public class CannonBlockEntity extends BlockEntity {
 
     /** Чем больше дальность, тем выше поднято дуло: от 10 до 45 градусов. */
     public float pitch() {
-        return 10 + 35F * (getRange() - type().minRange()) / (type().maxRange - type().minRange());
+        float part = (float) (getRange() - type().minRange()) / (type().maxRange - type().minRange());
+        return type().lowPitch() + (type().highPitch() - type().lowPitch()) * part;
     }
 
     public int getLoaded() {
