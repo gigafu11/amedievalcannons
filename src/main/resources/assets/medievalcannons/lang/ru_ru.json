@@ -15,5 +15,9 @@
  "message.medievalcannons.loaded": " | Заряжено: %s/%s",
  "message.medievalcannons.pull_lever": "Гаубица заряжена: дёрните рычаг сзади",
  "message.medievalcannons.reloading": "Перезарядка...",
- "message.medievalcannons.lever": "Рычаг: ПКМ = залп | Заряжено: %s/%s | Дальность: %s м"
+ "message.medievalcannons.lever": "Рычаг: ПКМ = залп | Заряжено: %s/%s | Дальность: %s м",
+ "block.medievalcannons.trench_mortar": "Окопный миномёт",
+ "block.medievalcannons.trench_gun": "Траншейная пушка 37 мм",
+ "item.medievalcannons.mortar_bomb": "Мина",
+ "item.medievalcannons.trench_shell": "Патрон 37 мм"
 }

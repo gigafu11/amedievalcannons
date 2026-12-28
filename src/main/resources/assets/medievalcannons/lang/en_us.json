@@ -15,5 +15,9 @@
  "message.medievalcannons.loaded": " | Loaded: %s/%s",
  "message.medievalcannons.pull_lever": "Loaded: pull the lever at the back",
  "message.medievalcannons.reloading": "Reloading...",
- "message.medievalcannons.lever": "Lever: right click to fire | Loaded: %s/%s | Range: %s m"
+ "message.medievalcannons.lever": "Lever: right click to fire | Loaded: %s/%s | Range: %s m",
+ "block.medievalcannons.trench_mortar": "Trench Mortar",
+ "block.medievalcannons.trench_gun": "37 mm Trench Gun",
+ "item.medievalcannons.mortar_bomb": "Mortar Bomb",
+ "item.medievalcannons.trench_shell": "37 mm Shell"
 }
